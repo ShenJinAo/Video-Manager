@@ -3,26 +3,48 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
+import { Layout } from "@/components/layout";
 
-const queryClient = new QueryClient();
+import Login from "@/pages/login";
+import Dashboard from "@/pages/dashboard";
+import Preview from "@/pages/preview";
+import Cameras from "@/pages/cameras";
+import CameraDetail from "@/pages/camera-detail";
+import Groups from "@/pages/groups";
+import Streams from "@/pages/streams";
+import Snapshots from "@/pages/snapshots";
+import SettingsUsers from "@/pages/settings-users";
+import SettingsSystem from "@/pages/settings-system";
+import SettingsZlm from "@/pages/settings-zlm";
+import SettingsLogs from "@/pages/settings-logs";
 
-function Home() {
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Replit Agent is building...</h1>
-        <p className="mt-2 text-sm text-gray-600">Your app will appear here once it's ready.</p>
-      </div>
-    </div>
-  );
-}
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route component={NotFound} />
-    </Switch>
+    <Layout>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/preview" component={Preview} />
+        <Route path="/cameras" component={Cameras} />
+        <Route path="/cameras/:id" component={CameraDetail} />
+        <Route path="/groups" component={Groups} />
+        <Route path="/streams" component={Streams} />
+        <Route path="/snapshots" component={Snapshots} />
+        <Route path="/settings/users" component={SettingsUsers} />
+        <Route path="/settings/system" component={SettingsSystem} />
+        <Route path="/settings/zlm" component={SettingsZlm} />
+        <Route path="/settings/logs" component={SettingsLogs} />
+        <Route component={NotFound} />
+      </Switch>
+    </Layout>
   );
 }
 
@@ -31,7 +53,10 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
+          <Switch>
+            <Route path="/login" component={Login} />
+            <Route path="/:rest*" component={Router} />
+          </Switch>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>
