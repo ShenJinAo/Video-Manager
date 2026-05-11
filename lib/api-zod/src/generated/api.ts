@@ -315,6 +315,27 @@ export const StopCameraStreamResponse = zod.object({
 });
 
 /**
+ * @summary Get all playback URLs for a camera
+ */
+export const GetCameraStreamUrlsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetCameraStreamUrlsResponse = zod.object({
+  cameraId: zod.number(),
+  cameraName: zod.string(),
+  app: zod.string(),
+  streamId: zod.string(),
+  rtsp: zod.string(),
+  rtmp: zod.string(),
+  hls: zod.string(),
+  httpFlv: zod.string(),
+  webrtc: zod.string(),
+  ts: zod.string(),
+  isStreaming: zod.boolean().optional(),
+});
+
+/**
  * @summary Capture snapshot
  */
 export const CaptureSnapshotParams = zod.object({

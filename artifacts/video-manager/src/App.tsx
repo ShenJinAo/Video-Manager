@@ -17,6 +17,7 @@ import SettingsUsers from "@/pages/settings-users";
 import SettingsSystem from "@/pages/settings-system";
 import SettingsZlm from "@/pages/settings-zlm";
 import SettingsLogs from "@/pages/settings-logs";
+import StreamUrls from "@/pages/stream-urls";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -60,6 +61,7 @@ function App() {
             <Route path="/settings/system" component={() => <ProtectedRoute component={SettingsSystem} />} />
             <Route path="/settings/zlm" component={() => <ProtectedRoute component={SettingsZlm} />} />
             <Route path="/settings/logs" component={() => <ProtectedRoute component={SettingsLogs} />} />
+            <Route path="/stream-urls" component={() => <ProtectedRoute component={StreamUrls} />} />
             <Route component={NotFound} />
           </Switch>
         </WouterRouter>

@@ -333,6 +333,20 @@ export interface SystemSettingsUpdate {
   defaultStreamPolicy?: SystemSettingsUpdateDefaultStreamPolicy;
 }
 
+export interface CameraStreamUrls {
+  cameraId: number;
+  cameraName: string;
+  app: string;
+  streamId: string;
+  rtsp: string;
+  rtmp: string;
+  hls: string;
+  httpFlv: string;
+  webrtc: string;
+  ts: string;
+  isStreaming?: boolean;
+}
+
 export interface ZlmSettings {
   apiUrl: string;
   /** @nullable */

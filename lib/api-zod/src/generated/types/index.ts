@@ -16,6 +16,7 @@ export * from "./cameraPage";
 export * from "./cameraSourceType";
 export * from "./cameraStatus";
 export * from "./cameraStreamPolicy";
+export * from "./cameraStreamUrls";
 export * from "./cameraUpdate";
 export * from "./cameraUpdateSourceType";
 export * from "./cameraUpdateStatus";

@@ -21,6 +21,7 @@ import type {
   Camera,
   CameraInput,
   CameraPage,
+  CameraStreamUrls,
   CameraUpdate,
   ConnectionTestResult,
   DashboardStats,
@@ -1377,6 +1378,93 @@ export const useStopCameraStream = <
 > => {
   return useMutation(getStopCameraStreamMutationOptions(options));
 };
+
+/**
+ * @summary Get all playback URLs for a camera
+ */
+export const getGetCameraStreamUrlsUrl = (id: number) => {
+  return `/api/cameras/${id}/stream-urls`;
+};
+
+export const getCameraStreamUrls = async (
+  id: number,
+  options?: RequestInit,
+): Promise<CameraStreamUrls> => {
+  return customFetch<CameraStreamUrls>(getGetCameraStreamUrlsUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCameraStreamUrlsQueryKey = (id: number) => {
+  return [`/api/cameras/${id}/stream-urls`] as const;
+};
+
+export const getGetCameraStreamUrlsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCameraStreamUrls>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCameraStreamUrls>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCameraStreamUrlsQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCameraStreamUrls>>
+  > = ({ signal }) => getCameraStreamUrls(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCameraStreamUrls>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCameraStreamUrlsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCameraStreamUrls>>
+>;
+export type GetCameraStreamUrlsQueryError = ErrorType<void>;
+
+/**
+ * @summary Get all playback URLs for a camera
+ */
+
+export function useGetCameraStreamUrls<
+  TData = Awaited<ReturnType<typeof getCameraStreamUrls>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCameraStreamUrls>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCameraStreamUrlsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Capture snapshot

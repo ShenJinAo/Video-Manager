@@ -311,6 +311,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/Camera"
 
+  /cameras/{id}/stream-urls:
+    get:
+      operationId: getCameraStreamUrls
+      tags: [cameras]
+      summary: Get all playback URLs for a camera
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Stream URLs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CameraStreamUrls"
+        "404":
+          description: Camera not found
+
   /cameras/{id}/snapshot:
     post:
       operationId: captureSnapshot
@@ -1030,6 +1051,33 @@ components:
         defaultStreamPolicy:
           type: string
           enum: [on_demand, persistent]
+
+    CameraStreamUrls:
+      type: object
+      required: [cameraId, cameraName, app, streamId, rtsp, rtmp, hls, httpFlv, webrtc, ts]
+      properties:
+        cameraId:
+          type: integer
+        cameraName:
+          type: string
+        app:
+          type: string
+        streamId:
+          type: string
+        rtsp:
+          type: string
+        rtmp:
+          type: string
+        hls:
+          type: string
+        httpFlv:
+          type: string
+        webrtc:
+          type: string
+        ts:
+          type: string
+        isStreaming:
+          type: boolean
 
     ZlmSettings:
       type: object

@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, sql, ilike, and, type SQL } from "drizzle-orm";
-import { db, camerasTable, groupsTable, snapshotsTable } from "@workspace/db";
+import { db, camerasTable, groupsTable, snapshotsTable, streamsTable, settingsTable } from "@workspace/db";
 import {
   ListCamerasQueryParams,
   ListCamerasResponse,
@@ -18,6 +18,8 @@ import {
   StopCameraStreamParams,
   StopCameraStreamResponse,
   CaptureSnapshotParams,
+  GetCameraStreamUrlsParams,
+  GetCameraStreamUrlsResponse,
 } from "@workspace/api-zod";
 
 const router: IRouter = Router();
@@ -254,6 +256,62 @@ router.post("/cameras/:id/snapshot", async (req, res): Promise<void> => {
     type: snap.type,
     createdAt: snap.createdAt.toISOString(),
   });
+});
+
+router.get("/cameras/:id/stream-urls", async (req, res): Promise<void> => {
+  const params = GetCameraStreamUrlsParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+  const [camera] = await db.select().from(camerasTable).where(eq(camerasTable.id, params.data.id));
+  if (!camera) {
+    res.status(404).json({ error: "摄像头不存在" });
+    return;
+  }
+
+  // Get ZLM host from settings
+  const [zlmApiUrlRow] = await db.select().from(settingsTable).where(eq(settingsTable.key, "zlm_api_url"));
+  const zlmApiUrl = zlmApiUrlRow?.value ?? "http://192.168.1.100:4000";
+  let zlmHost = "192.168.1.100";
+  let zlmHttpPort = 4000;
+  try {
+    const u = new URL(zlmApiUrl);
+    zlmHost = u.hostname;
+    zlmHttpPort = u.port ? parseInt(u.port, 10) : 4000;
+  } catch {
+    // keep defaults
+  }
+
+  const app = "live";
+
+  // Look up the linked stream to get the actual streamId
+  const [activeStream] = await db
+    .select()
+    .from(streamsTable)
+    .where(eq(streamsTable.cameraId, camera.id));
+
+  const streamId = activeStream?.streamId ?? `cam_${String(camera.id).padStart(3, "0")}`;
+  const isStreaming = activeStream?.status === "pulling" || activeStream?.status === "idle";
+
+  const rtspPort = 554;
+  const rtmpPort = 1935;
+
+  res.json(
+    GetCameraStreamUrlsResponse.parse({
+      cameraId: camera.id,
+      cameraName: camera.name,
+      app,
+      streamId,
+      rtsp: `rtsp://${zlmHost}:${rtspPort}/${app}/${streamId}`,
+      rtmp: `rtmp://${zlmHost}:${rtmpPort}/${app}/${streamId}`,
+      hls: `http://${zlmHost}:${zlmHttpPort}/${app}/${streamId}/hls.m3u8`,
+      httpFlv: `http://${zlmHost}:${zlmHttpPort}/${app}/${streamId}.live.flv`,
+      webrtc: `webrtc://${zlmHost}/${app}/${streamId}`,
+      ts: `http://${zlmHost}:${zlmHttpPort}/${app}/${streamId}/hls.ts`,
+      isStreaming,
+    }),
+  );
 });
 
 export default router;

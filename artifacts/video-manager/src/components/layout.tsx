@@ -10,6 +10,7 @@ import {
   Activity,
   Image as ImageIcon,
   Settings,
+  Link2,
   Users,
   SlidersHorizontal,
   Server,
@@ -38,6 +39,7 @@ const navigation = [
   { name: "分组管理", href: "/groups", icon: FolderTree },
   { name: "流管理", href: "/streams", icon: Activity },
   { name: "抓图记录", href: "/snapshots", icon: ImageIcon },
+  { name: "播放地址", href: "/stream-urls", icon: Link2 },
 ];
 
 const settingsNav = [
