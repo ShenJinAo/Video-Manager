@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -27,23 +27,17 @@ const queryClient = new QueryClient({
   },
 });
 
-function Router() {
+function isAuthenticated() {
+  return !!localStorage.getItem("token");
+}
+
+function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  if (!isAuthenticated()) {
+    return <Redirect to="/login" />;
+  }
   return (
     <Layout>
-      <Switch>
-        <Route path="/" component={Dashboard} />
-        <Route path="/preview" component={Preview} />
-        <Route path="/cameras" component={Cameras} />
-        <Route path="/cameras/:id" component={CameraDetail} />
-        <Route path="/groups" component={Groups} />
-        <Route path="/streams" component={Streams} />
-        <Route path="/snapshots" component={Snapshots} />
-        <Route path="/settings/users" component={SettingsUsers} />
-        <Route path="/settings/system" component={SettingsSystem} />
-        <Route path="/settings/zlm" component={SettingsZlm} />
-        <Route path="/settings/logs" component={SettingsLogs} />
-        <Route component={NotFound} />
-      </Switch>
+      <Component />
     </Layout>
   );
 }
@@ -55,7 +49,18 @@ function App() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <Switch>
             <Route path="/login" component={Login} />
-            <Route path="/:rest*" component={Router} />
+            <Route path="/" component={() => <ProtectedRoute component={Dashboard} />} />
+            <Route path="/preview" component={() => <ProtectedRoute component={Preview} />} />
+            <Route path="/cameras" component={() => <ProtectedRoute component={Cameras} />} />
+            <Route path="/cameras/:id" component={() => <ProtectedRoute component={CameraDetail} />} />
+            <Route path="/groups" component={() => <ProtectedRoute component={Groups} />} />
+            <Route path="/streams" component={() => <ProtectedRoute component={Streams} />} />
+            <Route path="/snapshots" component={() => <ProtectedRoute component={Snapshots} />} />
+            <Route path="/settings/users" component={() => <ProtectedRoute component={SettingsUsers} />} />
+            <Route path="/settings/system" component={() => <ProtectedRoute component={SettingsSystem} />} />
+            <Route path="/settings/zlm" component={() => <ProtectedRoute component={SettingsZlm} />} />
+            <Route path="/settings/logs" component={() => <ProtectedRoute component={SettingsLogs} />} />
+            <Route component={NotFound} />
           </Switch>
         </WouterRouter>
         <Toaster />

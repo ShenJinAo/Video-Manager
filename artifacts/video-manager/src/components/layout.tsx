@@ -15,7 +15,6 @@ import {
   Server,
   FileText,
   ChevronDown,
-  Menu,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -50,20 +49,11 @@ const settingsNav = [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
-  
-  // Use a query key for getMe, although here we might just rely on the token check.
-  // The prompt asks to check token in localStorage.
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token && location !== "/login") {
-      setLocation("/login");
-    }
-  }, [location, setLocation]);
 
   const { data: user, isError } = useGetMe({
     query: {
       queryKey: getGetMeQueryKey(),
-      enabled: !!localStorage.getItem("token") && location !== "/login",
+      enabled: !!localStorage.getItem("token"),
       retry: false,
     },
   });
@@ -85,10 +75,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
       },
     });
   };
-
-  if (location === "/login") {
-    return <>{children}</>;
-  }
 
   return (
     <div className="flex h-screen w-full flex-col bg-background">
